@@ -45,7 +45,19 @@ PYTHONPATH="$PWD" python3 -m kicad_ui_guide.cli locate "drc" --editor pcbnew
 PYTHONPATH="$PWD" python3 -m kicad_ui_guide.cli clear
 ```
 
-## Wiring Into an Existing AI Plugin / MCP Client
+## Wiring Into Antigravity CLI (`agy`)
+
+This repo includes a native Antigravity CLI plugin ([antigravity-plugin/](antigravity-plugin/)) that bundles the MCP server config and a `kicad-guide` skill so `agy` automatically inspects your open KiCad project, runs ERC/DRC/BOM checks, and highlights buttons on screen while guiding you:
+
+```bash
+chmod +x antigravity-plugin/install.sh
+./antigravity-plugin/install.sh
+agy plugin list
+```
+
+Inside an `agy` session, run `/mcp` to view/restart the `kicad` MCP server (or `agy plugin disable kicad-guide` to turn it off).
+
+## Wiring Into Other MCP Clients / Plugins
 
 ### 1. Any MCP Client (Claude Desktop, Cursor, Antigravity, KiCad-AI-Assistant)
 
@@ -66,14 +78,21 @@ Add this entry alongside your existing KiCad MCP server (`KiCAD-MCP-Server`, `Ki
 }
 ```
 
-Available MCP tools:
-* `highlight_kicad_button(query, hint?, editor?, duration_sec?, prefer_method?)`
-* `locate_kicad_button(query, editor?, prefer_method?)`
-* `highlight_screen_rect(x, y, width, height, label?, hint?, hotkey?, duration_sec?)`
-* `clear_kicad_highlight()`
-* `list_kicad_windows()`
-* `search_kicad_actions(query?, editor?, limit?)`
-* `inspect_kicad_a11y(editor?, filter_text?, limit?)`
+Available MCP tools (12 total):
+* **Visual UI Guidance:**
+  * `highlight_kicad_button(query, hint?, editor?, duration_sec?, prefer_method?)`
+  * `locate_kicad_button(query, editor?, prefer_method?)`
+  * `highlight_screen_rect(x, y, width, height, label?, hint?, hotkey?, duration_sec?)`
+  * `clear_kicad_highlight()`
+  * `list_kicad_windows()`
+  * `search_kicad_actions(query?, editor?, limit?)`
+  * `inspect_kicad_a11y(editor?, filter_text?, limit?)`
+* **KiCad Project & `kicad-cli` Inspection:**
+  * `get_active_kicad_project(project_path?)`
+  * `run_kicad_erc(schematic_file?, max_violations?)`
+  * `run_kicad_drc(pcb_file?, schematic_parity?, max_violations?)`
+  * `export_kicad_bom(schematic_file?)`
+  * `capture_kicad_window(editor?, output_path?)`
 
 ### 2. Direct Python Import (inside an existing Python plugin)
 

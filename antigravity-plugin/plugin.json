@@ -1,0 +1,6 @@
+{
+  "name": "kicad-guide",
+  "version": "0.1.0",
+  "description": "Interactive KiCad 9.0 visual UI button highlighter, AT-SPI2/OpenCV locator, and ERC/DRC/BOM MCP tools.",
+  "repository": "https://github.com/E-Leask/kicad-ui-guide"
+}

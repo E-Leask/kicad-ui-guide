@@ -8,6 +8,13 @@ import sys
 
 from .a11y import list_a11y_nodes
 from .catalog import search_actions
+from .kicad_project import (
+    capture_kicad_window_png,
+    export_kicad_bom,
+    get_active_kicad_project,
+    run_kicad_drc,
+    run_kicad_erc,
+)
 from .locator import locate_ui_target
 from .mcp_server import main as run_mcp
 from .overlay import clear_overlay, highlight_target
@@ -46,6 +53,17 @@ def main(argv: list[str] | None = None) -> int:
     p_a11y.add_argument("--editor", default=None)
     p_a11y.add_argument("--filter", default="")
     p_a11y.add_argument("--limit", type=int, default=50)
+
+    sub.add_parser("project", help="Show the currently open KiCad project files")
+    p_erc = sub.add_parser("erc", help="Run kicad-cli ERC on the active (or specified) schematic")
+    p_erc.add_argument("schematic_file", nargs="?", default=None)
+    p_drc = sub.add_parser("drc", help="Run kicad-cli DRC on the active (or specified) PCB")
+    p_drc.add_argument("pcb_file", nargs="?", default=None)
+    p_bom = sub.add_parser("bom", help="Export BOM from the active (or specified) schematic")
+    p_bom.add_argument("schematic_file", nargs="?", default=None)
+    p_cap = sub.add_parser("capture", help="Capture a screenshot of an open KiCad window")
+    p_cap.add_argument("--editor", default=None)
+    p_cap.add_argument("--output", default=None)
 
     sub.add_parser("mcp", help="Start stdio JSON-RPC 2.0 MCP server")
 
@@ -86,6 +104,26 @@ def main(argv: list[str] | None = None) -> int:
             ft = args.filter.lower()
             nodes = [n for n in nodes if ft in n.name.lower() or ft in n.description.lower() or ft in n.role.lower()]
         print(json.dumps([n.to_dict() for n in nodes[: args.limit]], indent=2))
+        return 0
+
+    if args.cmd == "project":
+        print(json.dumps(get_active_kicad_project(), indent=2))
+        return 0
+
+    if args.cmd == "erc":
+        print(json.dumps(run_kicad_erc(args.schematic_file), indent=2))
+        return 0
+
+    if args.cmd == "drc":
+        print(json.dumps(run_kicad_drc(args.pcb_file), indent=2))
+        return 0
+
+    if args.cmd == "bom":
+        print(json.dumps(export_kicad_bom(args.schematic_file), indent=2))
+        return 0
+
+    if args.cmd == "capture":
+        print(json.dumps(capture_kicad_window_png(editor=args.editor, output_path=args.output), indent=2))
         return 0
 
     if args.cmd == "mcp":

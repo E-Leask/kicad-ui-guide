@@ -8,6 +8,13 @@ from typing import Any
 
 from .a11y import list_a11y_nodes
 from .catalog import search_actions
+from .kicad_project import (
+    capture_kicad_window_png,
+    export_kicad_bom,
+    get_active_kicad_project,
+    run_kicad_drc,
+    run_kicad_erc,
+)
 from .locator import locate_ui_target
 from .overlay import clear_overlay, highlight_rect, highlight_target
 from .window import list_kicad_windows
@@ -137,6 +144,78 @@ TOOLS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "get_active_kicad_project",
+        "description": (
+            "Detect the currently open KiCad 9.0 project (.kicad_pro, .kicad_sch, .kicad_pcb) "
+            "from the running KiCad process or recent history, along with open editor windows."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "project_path": {
+                    "type": "string",
+                    "description": "Optional explicit path to a project directory or .kicad_pro/.kicad_sch/.kicad_pcb file.",
+                }
+            },
+        },
+    },
+    {
+        "name": "run_kicad_erc",
+        "description": "Run Electrical Rules Check (ERC) via kicad-cli on the active (or specified) schematic and return structured violations.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "schematic_file": {
+                    "type": "string",
+                    "description": "Optional path to .kicad_sch. Omit to use the currently open KiCad project.",
+                },
+                "max_violations": {"type": "integer", "default": 50},
+            },
+        },
+    },
+    {
+        "name": "run_kicad_drc",
+        "description": "Run Design Rules Check (DRC) via kicad-cli on the active (or specified) PCB and return violations, unconnected nets, and parity issues.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "pcb_file": {
+                    "type": "string",
+                    "description": "Optional path to .kicad_pcb. Omit to use the currently open KiCad project.",
+                },
+                "schematic_parity": {"type": "boolean", "default": True},
+                "max_violations": {"type": "integer", "default": 50},
+            },
+        },
+    },
+    {
+        "name": "export_kicad_bom",
+        "description": "Export the Bill of Materials (BOM) from the active (or specified) schematic as structured rows.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "schematic_file": {
+                    "type": "string",
+                    "description": "Optional path to .kicad_sch. Omit to use the currently open KiCad project.",
+                }
+            },
+        },
+    },
+    {
+        "name": "capture_kicad_window",
+        "description": "Capture a live PNG screenshot of an open KiCad window (pcbnew, eeschema, kicad, 3d_viewer) and return the file path for visual inspection.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "editor": {
+                    "type": "string",
+                    "enum": ["pcbnew", "eeschema", "kicad", "footprint_editor", "symbol_editor", "3d_viewer"],
+                },
+                "output_path": {"type": "string"},
+            },
+        },
+    },
 ]
 
 
@@ -189,6 +268,26 @@ def _handle_tool_call(name: str, args: dict[str, Any]) -> dict[str, Any]:
             ]
         limit = int(args.get("limit", 60))
         return {"count": len(nodes), "nodes": [n.to_dict() for n in nodes[:limit]]}
+    if name == "get_active_kicad_project":
+        return get_active_kicad_project(project_path=args.get("project_path"))
+    if name == "run_kicad_erc":
+        return run_kicad_erc(
+            schematic_file=args.get("schematic_file"),
+            max_violations=int(args.get("max_violations", 50)),
+        )
+    if name == "run_kicad_drc":
+        return run_kicad_drc(
+            pcb_file=args.get("pcb_file"),
+            schematic_parity=bool(args.get("schematic_parity", True)),
+            max_violations=int(args.get("max_violations", 50)),
+        )
+    if name == "export_kicad_bom":
+        return export_kicad_bom(schematic_file=args.get("schematic_file"))
+    if name == "capture_kicad_window":
+        return capture_kicad_window_png(
+            editor=args.get("editor"),
+            output_path=args.get("output_path"),
+        )
     raise ValueError(f"Unknown tool: {name}")
 
 

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "kicad": {
+      "command": "/usr/bin/python3",
+      "args": ["-m", "kicad_ui_guide.mcp_server"],
+      "env": {
+        "PYTHONPATH": "/path/to/kicad-ui-guide",
+        "DISPLAY": ":0"
+      }
+    }
+  }
+}
