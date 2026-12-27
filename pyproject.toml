@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kicad-ui-guide"
+version = "0.1.0"
+description = "Hybrid AT-SPI2 + OpenCV icon-matching UI button highlighter and MCP server for KiCad 9.0 on Linux"
+requires-python = ">=3.10"
+
+[project.scripts]
+kicad-ui-guide = "kicad_ui_guide.cli:main"
+kicad-ui-guide-mcp = "kicad_ui_guide.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["kicad_ui_guide*"]
